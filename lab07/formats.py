@@ -4,7 +4,6 @@ import json
 
 
 def csv_to_records(text: str) -> list[dict]:
-    """CSV с заголовком -> список словарей; значения остаются строками."""
     text = text.strip()
     if not text:
         return []
@@ -36,6 +35,8 @@ def _parse_scalar(value: str):
     except ValueError:
         pass
     try:
+        if v.count(",") == 1 and "." not in v:
+            return float(v.replace(",", "."))
         return float(v)
     except ValueError:
         pass
@@ -43,7 +44,6 @@ def _parse_scalar(value: str):
 
 
 def parse_settings(lines: list[str]) -> dict:
-    """Простой YAML: ключ: значение, списки через '- ', комментарии после #."""
     result = {}
     list_key = None
     for raw in lines:
@@ -73,7 +73,6 @@ def parse_settings(lines: list[str]) -> dict:
 
 
 def merge_by_key(rows: list[dict], extra: dict, key: str = "id") -> list[dict]:
-    """Дополняет записи сведениями из справочника; поля записи важнее."""
     result = []
     for row in rows:
         k = row.get(key)
@@ -87,5 +86,4 @@ def merge_by_key(rows: list[dict], extra: dict, key: str = "id") -> list[dict]:
 
 
 def records_to_json(records: list[dict]) -> str:
-    """JSON: отступ 2, ключи по алфавиту, кириллица как есть."""
     return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True)
