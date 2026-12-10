@@ -36,7 +36,7 @@ def _parse_scalar(value: str):
     except ValueError:
         pass
     try:
-        return float(v.replace(",", "."))
+        return float(v)
     except ValueError:
         pass
     return v
