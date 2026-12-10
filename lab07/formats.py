@@ -25,21 +25,36 @@ def _parse_scalar(value: str):
     v = value.strip()
     if v == "":
         return ""
+    
+    # Отрезаем кавычки, если они есть
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in ('"', "'"):
+        v = v[1:-1].strip()
+
     low = v.lower()
     if low in ("true", "yes"):
         return True
     if low in ("false", "no"):
         return False
+
+    # Пробуем целое
     try:
         return int(v)
     except ValueError:
         pass
+
+    # Пробуем дробное с точкой
     try:
-        if v.count(",") == 1 and "." not in v:
-            return float(v.replace(",", "."))
         return float(v)
     except ValueError:
         pass
+        
+    # Пробуем дробное с запятой (3,5 -> 3.5)
+    if "," in v:
+        try:
+            return float(v.replace(",", "."))
+        except ValueError:
+            pass
+
     return v
 
 
