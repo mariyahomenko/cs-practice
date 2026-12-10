@@ -5,7 +5,13 @@ def count_by_extension(paths: list[str]) -> dict[str, int]:
     result = {}
     for p in paths:
         name = PurePath(p).name
-        ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+        # скрытый файл без расширения: ".gitignore" -> ""
+        if name.startswith(".") and name.count(".") == 1:
+            ext = ""
+        elif "." in name:
+            ext = name.rsplit(".", 1)[-1].lower()
+        else:
+            ext = ""
         result[ext] = result.get(ext, 0) + 1
     return result
 
